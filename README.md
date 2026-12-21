@@ -76,5 +76,3 @@ python3 -m venv .venv
 | [验收记录](docs/results.md) | 录像时间点、夹爪读数、回程日志、离线结果 |
 | [调试工具](tools/slam_check.py) 与 [配置](config/) | 静止雷达检查、RViz 视图、可选 ArUco 标记 |
 | [开发说明](CONTRIBUTING.md) · [资料说明](NOTICE.md) | 修改与复测流程、外部依赖及发布范围 |
-
-本地工作区另有 `local/README.md`，索引课程原件、未裁剪录像、交接记录和厂商资料。此目录已从 Git 中排除。

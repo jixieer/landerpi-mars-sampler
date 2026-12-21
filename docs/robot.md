@@ -8,8 +8,9 @@
 
 | 项目 | 本轮配置 |
 | --- | --- |
-| 底盘与控制 | LanderPi 阿克曼入门版，树莓派 5，RRC Lite，`MACHINE=LanderPi_Acker` |
-| 传感器 | `LIDAR=MS200`、`CAMERA=usb_cam`、IMU、轮速里程计 |
+| 底盘与控制 | LanderPi A1 阿克曼底盘入门版，树莓派 5，RRC Lite，`MACHINE=LanderPi_Acker` |
+| 传感器 | MS200 激光雷达（`LIDAR=MS200`）、USB 单目相机（`CAMERA=usb_cam`）、IMU、轮速里程计 |
+| 机械臂 | 6 个 HX-06L 总线舵机，1–5 号控制机械臂姿态，10 号控制夹爪 |
 | 软件 | 镜像 V1.0.0（2026-05-26），ROS 2 Humble，`ROS_DOMAIN_ID=0` |
 | 工作空间 | 容器内 `/home/ubuntu/ros2_ws` |
 | 共享目录 | 宿主机 `/home/pi/docker/tmp/` 对应容器内 `~/shared/` |

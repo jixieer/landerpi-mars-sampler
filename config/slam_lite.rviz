@@ -1,0 +1,85 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /Map1
+        - /LaserScan1
+      Splitter Ratio: 0.46
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Background Color: 34; 38; 42
+    Fixed Frame: map
+    Frame Rate: 8
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Enabled: true
+      Value: true
+      Alpha: 1
+      Color Scheme: map
+      Draw Behind: true
+      Use Timestamp: false
+      Topic:
+        Value: /map
+        History Policy: Keep Last
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Update Topic:
+        Value: /map_updates
+        Depth: 1
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/LaserScan
+      Name: LaserScan
+      Enabled: true
+      Value: true
+      Topic:
+        Value: /scan_raw
+        History Policy: Keep Last
+        Depth: 5
+        Filter size: 10
+        Durability Policy: Volatile
+        Reliability Policy: Best Effort
+      Color Transformer: FlatColor
+      Color: 0; 175; 255
+      Position Transformer: XYZ
+      Style: Points
+      Size (Pixels): 3
+      Decay Time: 0
+      Selectable: false
+    - Class: rviz_default_plugins/Axes
+      Name: Car (red = forward)
+      Reference Frame: base_footprint
+      Enabled: true
+      Value: true
+      Length: 0.25
+      Radius: 0.018
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Target Frame: <Fixed Frame>
+      Angle: 0
+      Scale: 75
+      X: 0
+      Y: 0
+    Saved: ~
+  Value: true
+Window Geometry:
+  Width: 1024
+  Height: 720
+  Hide Right Dock: true

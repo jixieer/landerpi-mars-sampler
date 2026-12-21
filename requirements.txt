@@ -1,0 +1,2 @@
+# Offline workload only. The robot uses the ROS 2 image's own dependencies.
+numpy>=1.24,<3

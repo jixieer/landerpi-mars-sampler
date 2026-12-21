@@ -1,0 +1,33 @@
+Windows / Python 3.12.16 / NumPy 2.5.5
+Python syntax OK
+
+> python -m unittest discover -s tests -v
+test_direct_return_requires_both_map_and_lidar_clearance (test_mission.NavigationTests.test_direct_return_requires_both_map_and_lidar_clearance) ... ok
+test_rear_unknown_and_physical_obstacle_are_distinct (test_mission.NavigationTests.test_rear_unknown_and_physical_obstacle_are_distinct) ... ok
+test_return_does_not_backtrack_to_the_farthest_waypoint (test_mission.NavigationTests.test_return_does_not_backtrack_to_the_farthest_waypoint) ... ok
+test_rotated_map_coordinate_roundtrip (test_mission.NavigationTests.test_rotated_map_coordinate_roundtrip) ... ok
+test_blind_start_and_shared_mission_code (test_mission.PatrolTests.test_blind_start_and_shared_mission_code) ... ok
+test_overhead_and_reflection_do_not_trigger_a_stop (test_mission.PatrolTests.test_overhead_and_reflection_do_not_trigger_a_stop) ... ok
+test_recorded_detection_stops_even_on_the_first_frame (test_mission.PatrolTests.test_recorded_detection_stops_even_on_the_first_frame) ... ok
+test_small_detection_requires_confirmation (test_mission.PatrolTests.test_small_detection_requires_confirmation) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.960s
+
+OK
+
+> python src/mars_mission.py --self-test
+ALL 47 SELF-TESTS PASSED (stationary-only coverage=100.0%)
+
+> python src/mars_sim_viz.py --test
+[PASS] bottle_edge_return phase=DONE   t= 47.1s placed=True  err=  7.9cm cov=48.8% kturns=1 coll=0
+[PASS] moving_passby      phase=DONE   t= 86.2s placed=True  err=  7.7cm cov=90.3% kturns=0 coll=0
+[PASS] wall_glare_noise   phase=DONE   t= 52.7s placed=True  err=  7.7cm cov=57.2% kturns=1 coll=0
+[PASS] obstacle_block     phase=DONE   t= 57.2s placed=True  err=  7.5cm cov=49.9% kturns=1 coll=0
+[PASS] wall_block         phase=DONE   t= 67.0s placed=True  err=  7.8cm cov=70.5% kturns=1 coll=0
+[PASS] narrow_corridor    phase=DONE   t= 50.2s placed=True  err=  7.8cm cov=76.8% kturns=1 coll=0
+[PASS] empty_coverage     phase=DONE   t= 71.7s placed=False err=  7.9cm cov=88.8% kturns=0 coll=0
+[PASS] u_pocket           phase=DONE   t= 57.3s placed=True  err=  7.6cm cov=52.6% kturns=1 coll=0
+[PASS] custom_blind       random_target=(2.73, 3.08) has_target_at_spawn=False
+
+Offline checks passed

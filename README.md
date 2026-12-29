@@ -2,7 +2,11 @@
 
 本项目使用 **LanderPi A1 阿克曼底盘入门版**，以红色方块模拟火星岩样。小车在陌生的室内场地自主建图、寻找样件，绕开障碍后用机械臂夹起红块，带回起点并放下。实车与电脑上的 2.5D 仿真共用同一个任务状态机 `MissionBrain`。
 
-[观看实车演示（2 分 16 秒）](media/demo.mp4) · [查看验收记录](docs/results.md) · [运行仿真](docs/simulation.md) · [部署到小车](docs/robot.md)
+[观看实车演示（2 分 16 秒）](media/demo.mp4) · [查看验收记录](docs/results.md) · [运行仿真](docs/simulation.md) · [实车从零上手](docs/robot.md)
+
+> **第一次拿到小车？** 先用电脑[下载并解压项目](https://github.com/jixieer/landerpi-mars-sampler/archive/refs/heads/main.zip)，再按[阿克曼入门版上手指南](docs/robot.md)安装 VNC Viewer、接线开机、上传程序并完成第一次采样。小车热点通常不能上网，建议先把指南保存在电脑上。
+>
+> **原厂直连**　电脑连接 `HW` 开头的 Wi-Fi，密码 `hiwonder`。VNC 和 SSH 都连接 `192.168.149.1`，用户名 `pi`，默认密码 `raspberrypi`。首次运行先在桌面 `Tool` 里确认底盘为 `LanderPi_Acker`。
 
 | 00:24 发现红块 | 00:51 绕过瓶子 | 02:02 夹持返航 | 02:16 松爪放置 |
 |:---:|:---:|:---:|:---:|
@@ -26,7 +30,7 @@
 
 硬件规格参考随车《机器人快速使用指南》中的阿克曼入门版清单（第 13 页）、底盘说明（第 87 页）和硬件介绍（第 1.8 节）。软件版本和接口见[实车部署说明](docs/robot.md)。
 
-## 在电脑上运行
+## 在电脑上运行仿真（可选）
 
 从仓库根目录执行。推荐 Python 3.12，代码使用 Python 3.10 及以上语法。离线测试只需 NumPy，无需 ROS、相机或小车。
 
@@ -71,7 +75,7 @@ python3 -m venv .venv
 | [视觉与机械臂](src/straight_pick_demo.py) | 红块识别、对准、抓取、夹持确认、放置 |
 | [桌面仿真](src/mars_sim_viz.py) | 可编辑地图、传感器模型、场景回归 |
 | [架构与控制流程](docs/architecture.md) | 实车与仿真接口、关键判据及局限 |
-| [实车部署](docs/robot.md) | 设备、ROS 2 接口、启动顺序、标定、故障排查 |
+| [阿克曼入门版从零上手](docs/robot.md) | 接线开机、Wi-Fi 和登录、切换底盘、上传、建图、抓取标定、采样与排错 |
 | [仿真与测试](docs/simulation.md) | 场景说明、操作方法、通过标准 |
 | [验收记录](docs/results.md) | 录像时间点、夹爪读数、回程日志、离线结果 |
 | [调试工具](tools/slam_check.py) 与 [配置](config/) | 静止雷达检查、RViz 视图、可选 ArUco 标记 |

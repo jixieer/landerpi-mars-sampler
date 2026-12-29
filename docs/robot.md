@@ -6,7 +6,7 @@
 
 **第一次使用**　[准备电脑](#1-准备电脑) → [接线开机](#2-接线充电和开机) → [连热点和桌面](#3-连接热点和远程桌面) → [选阿克曼](#4-切换到阿克曼入门版) → [上传](#5-把两个脚本传到车上) → [自测](#6-在车上做静止检查) → [建图和导航](#7-启动建图和导航) → [采样](#8-完成第一次采样) → [收车](#9-停止和关机)
 
-**程序已经传过**　重新开机后从第 3 步连接，确认车型仍正确，代码没变就跳过上传。遇到问题先看[故障排查](#故障排查)。
+**程序已经传过**　重新开机后从第 3 步连接，确认车型仍正确，代码没变就跳过上传。可直接看首页的[实车四步启动](../README.md#实车四步启动)。遇到问题先看[故障排查](#故障排查)。
 
 ## 默认连接信息
 
@@ -104,11 +104,25 @@ ls -la /home/pi/docker/tmp/
 exit
 ```
 
-**看到 `PS` 提示符后**，在同一个 PowerShell 窗口执行上传。再次询问密码时仍用板子密码。
+**看到 `PS` 提示符后**，在同一个 PowerShell 窗口上传。下面两种写法**只选一种**，再次询问密码时用板子密码。
+
+**方式一 · 下载本仓库后推荐使用相对路径**
+
+按第 1 步在能看到 `README.md` 和 `src` 的文件夹里打开 PowerShell。`.` 代表当前文件夹，所以无论项目解压到 C 盘、D 盘还是其他盘，都可以直接用下方命令。`$robot` 使用本节开头设置的 IP，如果重新打开了 PowerShell，请先重新设置该变量。
 
 ```powershell
-scp .\src\mars_mission.py .\src\straight_pick_demo.py "pi@${robot}:/home/pi/docker/tmp/"
+scp .\src\straight_pick_demo.py .\src\mars_mission.py "pi@${robot}:/home/pi/docker/tmp/"
 ```
+
+**方式二 · 两个脚本单独存放时使用绝对路径**
+
+下面是原实车开发电脑的示例。**`F:\prj_smartcar\` 只是示例目录，请把两处本地路径都换成自己电脑上对应文件的实际路径。** 可以在文件资源管理器中按住 Shift 右键单击文件，选择「复制文件地址」或「复制为路径」。路径里有空格时保留每个文件路径两侧的英文双引号。
+
+```powershell
+scp f:\prj_smartcar\straight_pick_demo.py f:\prj_smartcar\mars_mission.py pi@192.168.149.1:/home/pi/docker/tmp/
+```
+
+读这条命令时，`scp` 后面的前两项是**电脑上的两个源文件**，最后一项是**小车上的目标位置**。`pi` 是树莓派用户，`192.168.149.1` 是直连地址，使用局域网时换成小车实际 IP。冒号后的 `/home/pi/docker/tmp/` 是原厂镜像的接收目录，电脑换盘符时这一段保持不变。
 
 两个进度条都到 `100%` 后，切回 VNC。主程序会从同一目录加载抓取脚本，两个都要传。电脑端的仿真、测试与文档不用上传。
 
@@ -141,6 +155,8 @@ done
 
 ## 7. 启动建图和导航
 
+**先打开桌面的 `slam`，再用终端 A 运行 Nav2，最后用终端 B 启动 mission。** SLAM 提供地图和车身位置，Nav2 负责规划路线和导航。主程序依赖这两项服务，运行期间三个窗口都要保留。
+
 先准备好试跑场地。把车停在起点，车头朝向开阔区域，用胶带在车旁标记起点和方向。前方地面放一块夹爪能夹住的红色方块，先让它清晰可见，移开其他红色物体和障碍。给车头、两侧和车尾都留出转弯及倒车空间。全程有人看护，确保能及时切断车身电源。
 
 > **从这里开始，机械臂可能动作。** 清空夹爪，手和线缆远离关节与车轮。退出手机遥控和其他控制程序，手柄放在一边。小车会倒车，后方有雷达盲区。不要站在车尾，也不要在自动运行时给 RViz 发送导航目标。
@@ -153,17 +169,15 @@ done
 ~/.stop_ros.sh
 ```
 
-2. 回到 **VNC 桌面**，双击 `slam`，选择 `Execute`。系统会打开几个终端，保留它们。等 RViz 地图窗口出现，检查车旁是否有与墙面、障碍物相符的轮廓。可对照[厂商建图界面](https://wiki.hiwonder.com/projects/LanderPi/en/latest/docs/1_LanderPi_User_Manual.html#_1-5-1-mapping)。
+2. 回到 **VNC 桌面**，双击 `slam`，在 `Execute File` 弹窗点最左边的 **`Execute`**。系统会打开几个终端，保留它们。等 RViz 地图窗口出现，检查车旁是否有与墙面、障碍物相符的轮廓。可对照随车指南第 79 页或[厂商建图界面](https://wiki.hiwonder.com/projects/LanderPi/en/latest/docs/1_LanderPi_User_Manual.html#_1-5-1-mapping)。
 3. 本项目用 `slam_toolbox` 在线建图。看到起点周围的局部地图后继续，保持建图运行，无需先走完整个房间、保存地图或再双击桌面的 `navigation`。
 
 ### 7.2 在 ROS 2 终端 A 启动 Nav2
 
-重新双击红色终端图标，记作 **A**。复制整段命令执行，使用阿克曼专用参数。保持 A 运行，等待导航节点启动。
+重新双击红色终端图标，记作 **A**。复制下面一整行并回车，使用阿克曼专用参数。启动后终端持续打印日志是正常的。保持 A 运行，等待导航节点启动。
 
 ```bash
-ros2 launch /home/ubuntu/ros2_ws/src/navigation/launch/include/bringup.launch.py \
-  rtabmap:=true use_teb:=true \
-  params_file:=/home/ubuntu/ros2_ws/src/navigation/config/nav2_params_ack.yaml
+ros2 launch /home/ubuntu/ros2_ws/src/navigation/launch/include/bringup.launch.py rtabmap:=true use_teb:=true params_file:=/home/ubuntu/ros2_ws/src/navigation/config/nav2_params_ack.yaml
 ```
 
 ### 7.3 在 ROS 2 终端 B 确认数据
@@ -199,7 +213,7 @@ ros2 run tf2_ros tf2_echo map base_footprint
 
 **先清空夹爪，让所有人离开车和机械臂的活动范围。** 确认红块已摆好，车尾仍然畅通，抓取调试程序已退出。运行下方命令后，程序会记录起点、让机械臂复位并测量空爪基准。**按 `g` 之前机械臂就会动。**
 
-在 **ROS 2 终端 B** 执行一次。
+确认桌面 SLAM 和终端 A 的 Nav2 都还在运行。在 **ROS 2 终端 B** 执行下面这行。`~` 代表容器用户的主目录，直接输入 `~/shared/`，前面不要加反斜杠。主程序会自动加载同目录的 `straight_pick_demo.py`，采样时只启动主程序。
 
 ```bash
 python3 ~/shared/mars_mission.py
@@ -260,6 +274,7 @@ python3 ~/shared/straight_pick_demo.py --no-reverse
 | 没有 `HW` 热点 | 等开机短鸣，确认供电。若蓝色 LED1 常亮，可能已进局域网模式。确定要切回直连时，按随车指南第 42 页长按扩展板 `KEY1` 约 5–10 秒，等蓝灯闪烁后重新搜热点。切换会断开原网络。若仍异常，关机断电后再检查 SD 卡 |
 | 连上 Wi-Fi 但 VNC 或 SSH 超时 | 确认 Windows 没有切回其他 Wi-Fi。直连时在电脑 PowerShell 运行 `Test-NetConnection 192.168.149.1 -Port 5900` 检查 VNC，把 `5900` 换为 `22` 检查 SSH。局域网模式要替换 IP。`TcpTestSucceeded` 为 `True` 表示该端口可连接 |
 | 密码不对或 `Permission denied` | Wi-Fi 用 `hiwonder`，板子用户名 `pi`、密码 `raspberrypi`。确认大小写、输入法和实际改密情况。SSH 密码输入没有回显 |
+| 上传时报 `stat local` 或本地文件不存在 | 在 PowerShell 执行 `Get-Location` 看当前目录，再执行 `Get-Item .\src\straight_pick_demo.py, .\src\mars_mission.py`。能列出两个文件再用相对路径上传。脚本另存时用第 5 步的绝对路径写法 |
 | 上传成功却找不到文件，或 `ros2: command not found` | `whoami` 检查所在窗口。`pi` 看 `/home/pi/docker/tmp/`，红色 ROS 2 终端的 `ubuntu` 看 `~/shared/`。两侧都核对文件名及大小 |
 | `Missing factory actions` 或找不到相机、夹爪 | 核对第 6 步的动作文件和第 7 步的图像、控制话题、夹爪服务。确认已退出其他占用硬件的程序。检查接线前先关机断电 |
 | 约 20 秒后提示 `就绪超时` | `map=MISSING` 检查桌面建图，`tf=MISSING` 检查 `map → base_footprint`，`nav2=MISSING` 检查终端 A。两个 ROS 2 终端的 `ROS_DOMAIN_ID` 应相同 |

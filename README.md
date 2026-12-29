@@ -2,7 +2,7 @@
 
 本项目使用 **LanderPi A1 阿克曼底盘入门版**，以红色方块模拟火星岩样。小车在陌生的室内场地自主建图、寻找样件，绕开障碍后用机械臂夹起红块，带回起点并放下。实车与电脑上的 2.5D 仿真共用同一个任务状态机 `MissionBrain`。
 
-[观看实车演示（2 分 16 秒）](media/demo.mp4) · [查看验收记录](docs/results.md) · [运行仿真](docs/simulation.md) · [实车从零上手](docs/robot.md)
+[实车从零上手](docs/robot.md) · [四步启动](#实车四步启动) · [观看实车演示（2 分 16 秒）](media/demo.mp4) · [查看验收记录](docs/results.md) · [运行仿真](docs/simulation.md)
 
 > **第一次拿到小车？** 先用电脑[下载并解压项目](https://github.com/jixieer/landerpi-mars-sampler/archive/refs/heads/main.zip)，再按[阿克曼入门版上手指南](docs/robot.md)安装 VNC Viewer、接线开机、上传程序并完成第一次采样。小车热点通常不能上网，建议先把指南保存在电脑上。
 >
@@ -13,6 +13,42 @@
 | ![瓶子挡在车和红块之间](media/approach.png) | ![小车从右侧经过瓶子](media/detour.png) | ![夹着红块返回起点](media/return.png) | ![红块留在车前地面](media/release.png) |
 
 **本轮实车结果**　前向雷达在 0.20 m 处发现障碍，小车停车换位，再次识别后夹住红块。首次返航导航失败，调整朝向并重试后到达起点。系统根据地图坐标算出的偏差为 **1.9 cm**。这是一轮实车记录，尚无独立尺量结果或多轮成功率。
+
+## 实车四步启动
+
+下面以原厂热点直连为例。首次使用请按[上手指南](docs/robot.md)完成连网和车型设置，上传后先做静止检查。**运行采样时，桌面 SLAM、终端 A 的 Nav2、终端 B 的 mission 三者要同时保持运行。**
+
+**1. 在电脑 PowerShell 同步两个脚本**
+
+用文件资源管理器打开解压后的项目文件夹，确认能同时看到 `README.md` 和 `src`。点击地址栏，输入 `powershell` 并回车。下面的 `.\src\` 表示当前目录下的 `src` 文件夹，**项目放在电脑的哪个盘都可以**。先备份车上需要保留的同名文件。代码没变且已上传过，可以跳到第 2 步。
+
+```powershell
+scp .\src\straight_pick_demo.py .\src\mars_mission.py pi@192.168.149.1:/home/pi/docker/tmp/
+```
+
+按提示输入板子密码，等两个文件都传到 `100%`。树莓派上的 `/home/pi/docker/tmp/` 对应 ROS 2 容器里的 `~/shared/`。如果脚本单独存放，或小车 IP 有变化，见[如何替换本地路径和小车地址](docs/robot.md#5-把两个脚本传到车上)。
+
+**2. 在小车的 VNC 桌面启动 SLAM**
+
+退出遥控程序，按[建图前的准备步骤](docs/robot.md#7-启动建图和导航)释放硬件。双击桌面上的 **`slam`**，在弹窗点击 **`Execute`**。等 RViz 显示车旁的地图，保留地图和自动打开的终端。桌面上的 `navigation` 图标不用打开。
+
+**3. 新开 ROS 2 终端 A，启动 Nav2**
+
+双击小车桌面上的红色终端图标，把下面一整行复制进去，按回车。等导航节点启动，**让 A 继续运行**。
+
+```bash
+ros2 launch /home/ubuntu/ros2_ws/src/navigation/launch/include/bringup.launch.py rtabmap:=true use_teb:=true params_file:=/home/ubuntu/ros2_ws/src/navigation/config/nav2_params_ack.yaml
+```
+
+**4. 再开 ROS 2 终端 B，启动 mission**
+
+再次双击红色终端图标。清空夹爪，人员离开机械臂和车轮的活动范围，给车尾留出倒车空间。在 **B** 里执行下面这行。
+
+```bash
+python3 ~/shared/mars_mission.py
+```
+
+主程序会先让机械臂复位并测量空爪基准。看到 `[系统就绪]` 后，在 B 按 `g` 开始采样。运行中在 B 按 `Ctrl+C` 中止，一轮结束后按 `q` 退出。正常结束时依次停止 mission、Nav2 和 SLAM，详见[收车步骤](docs/robot.md#9-停止和关机)。
 
 ## 小车配置
 
